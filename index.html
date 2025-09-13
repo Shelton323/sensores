@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensores - Sistema de Gestão de Cheias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0A2342;
+            --primary: #2C5F9E;
+            --primary-light: #4C8CE6;
+            --alert: #FF6B6B;
+            --warning: #FFE66D;
+            --normal: #4CAF50;
+            --background: #F8F9FA;
+            --text: #333333;
+            --text-light: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .nav-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-menu a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: var(--primary);
+        }
+        
+        .nav-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn i {
+            margin-right: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--text);
+        }
+        
+        .btn-alert {
+            background-color: var(--alert);
+            color: white;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .filter-group select, .filter-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .sensor-card {
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+        }
+        
+        .sensor-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background-color: var(--normal); }
+        .status-offline { background-color: #ccc; }
+        .status-warning { background-color: var(--warning); }
+        
+        @media (max-width: 768px) {
+            .sensors-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-water fa-2x"></i>
+            <h1 class="logo-text">Gestão de Cheias</h1>
+        </div>
+        
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span class="nav-text">Dashboard</span></a></li>
+            <li><a href="mapa.html"><i class="fas fa-map"></i> <span class="nav-text">Mapa Interativo</span></a></li>
+            <li><a href="alertas.html"><i class="fas fa-bell"></i> <span class="nav-text">Alertas</span></a></li>
+            <li><a href="sensores.html" class="active"><i class="fas fa-sensor"></i> <span class="nav-text">Sensores</span></a></li>
+            <li><a href="previsao.html"><i class="fas fa-brain"></i> <span class="nav-text">Previsão com IA</span></a></li>
+            <li><a href="simulacao.html"><i class="fas fa-project-diagram"></i> <span class="nav-text">Simulação</span></a></li>
+            <li><a href="emergencia.html"><i class="fas fa-exclamation-triangle"></i> <span class="nav-text">Emergência</span></a></li>
+            <li><a href="relatorios.html"><i class="fas fa-chart-bar"></i> <span class="nav-text">Relatórios</span></a></li>
+            <li><a href="populacao.html"><i class="fas fa-users"></i> <span class="nav-text">População</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2>Sensores</h2>
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name=Admin+Sistema&background=2C5F9E&color=fff" alt="User">
+                <span>Administrador</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Gestão de Sensores</div>
+                <div>
+                    <button class="btn btn-primary"><i class="fas fa-plus"></i> Adicionar Sensor</button>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="sensor-status">Status</label>
+                    <select id="sensor-status">
+                        <option value="all">Todos</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="warning">Alerta</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="sensor-region">Região</label>
+                    <select id="sensor-region">
+                        <option value="all">Todas</option>
+                        <option value="north">Norte</option>
+                        <option value="center">Centro</option>
+                        <option value="south">Sul</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="sensor-search">Pesquisar</label>
+                    <input type="text" id="sensor-search" placeholder="ID ou localização">
+                </div>
+            </div>
+            
+            <div class="sensors-grid">
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <div class="card-title">Sensor #45 - Rio Douro</div>
+                        <span class="sensor-status status-online"></span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div><strong>Localização:</strong> Porto, Ponte D. Luís</div>
+                        <div><strong>Última leitura:</strong> 12/12/2023 11:05</div>
+                        <div><strong>Nível:</strong> 3.2m</div>
+                        <div><strong>Bateria:</strong> 87%</div>
+                    </div>
+                    <button class="btn btn-primary"><i class="fas fa-chart-line"></i> Ver Detalhes</button>
+                </div>
+                
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <div class="card-title">Sensor #28 - Rio Tejo</div>
+                        <span class="sensor-status status-warning"></span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div><strong>Localização:</strong> Santarém, Ponte D. Luís</div>
+                        <div><strong>Última leitura:</strong> 12/12/2023 10:58</div>
+                        <div><strong>Nível:</strong> 4.8m</div>
+                        <div><strong>Bateria:</strong> 45%</div>
+                    </div>
+                    <button class="btn btn-warning"><i class="fas fa-tools"></i> Manutenção</button>
+                </div>
+                
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <div class="card-title">Sensor #17 - Rio Guadiana</div>
+                        <span class="sensor-status status-online"></span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div><strong>Localização:</strong> Mértola, Ponte Nova</div>
+                        <div><strong>Última leitura:</strong> 12/12/2023 11:12</div>
+                        <div><strong>Nível:</strong> 2.1m</div>
+                        <div><strong>Bateria:</strong> 92%</div>
+                    </div>
+                    <button class="btn btn-primary"><i class="fas fa-chart-line"></i> Ver Detalhes</button>
+                </div>
+                
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <div class="card-title">Sensor #32 - Rio Mondego</div>
+                        <span class="sensor-status status-offline"></span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div><strong>Localização:</strong> Coimbra, Ponte Santa Clara</div>
+                        <div><strong>Última leitura:</strong> 11/12/2023 18:43</div>
+                        <div><strong>Nível:</strong> N/D</div>
+                        <div><strong>Bateria:</strong> 12%</div>
+                    </div>
+                    <button class="btn btn-alert"><i class="fas fa-sync"></i> Reativar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
